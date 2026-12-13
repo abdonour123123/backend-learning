@@ -1,0 +1,47 @@
+import "dotenv/config";
+import express from "express";
+import connectDB from "./db.js";
+import authRoutes from "./routes/authRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
+import errorMiddleware from "./errorMiddleware.js";
+import helmet from "helmet";
+import cors from "cors";
+import rateLimit from "express-rate-limit";
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+app.use(helmet());
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  }),
+);
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  message: "Too many requests. Try again later.",
+});
+app.use(limiter);
+app.use("/api/auth", authRoutes);
+app.use("/", userRoutes);
+
+// Centralized error handler
+  
+app.use(errorMiddleware);
+// Start server after connecting to MongoDB
+const startServer = async () => {
+  try {
+    await connectDB();
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Server startup failed:", error);
+    process.exit(1);
+  }
+};
+
+startServer();
