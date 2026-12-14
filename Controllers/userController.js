@@ -55,7 +55,6 @@ export const getUserById = async (req, res, next) => {
     next(error);
   }
 };
-s;
 
 export const updateUser = async (req, res, next) => {
   try {
