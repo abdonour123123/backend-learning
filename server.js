@@ -9,6 +9,7 @@ import cors from "cors";
 import rateLimit from "express-rate-limit";
 
 const app = express();
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
@@ -22,13 +23,16 @@ const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,
   message: "Too many requests. Try again later.",
+  validate: {
+    forwardedHeader: false,
+  },
 });
 app.use(limiter);
 app.use("/api/auth", authRoutes);
 app.use("/", userRoutes);
 
 // Centralized error handler
-  
+
 app.use(errorMiddleware);
 // Start server after connecting to MongoDB
 const startServer = async () => {
