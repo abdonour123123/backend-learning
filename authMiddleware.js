@@ -1,4 +1,9 @@
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
+
+function secretFingerprint(value = "") {
+  return crypto.createHash("sha256").update(value).digest("hex").slice(0, 8);
+}
 
 function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization;
@@ -9,13 +14,17 @@ function authMiddleware(req, res, next) {
     });
   }
 
-  const token = authHeader.slice(7);
+  const token = authHeader
+    .slice(7)
+    .trim()
+    .replace(/^"(.*)"$/, "$1");
 
   if (!token) {
     return res.status(401).json({
       message: "Token is missing",
     });
   }
+
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded;
@@ -26,6 +35,7 @@ function authMiddleware(req, res, next) {
       errorName: error.name,
       errorMessage: error.message,
       hasSecret: Boolean(process.env.JWT_SECRET),
+      verifySecretFp: secretFingerprint(process.env.JWT_SECRET),
     });
   }
 }
