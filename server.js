@@ -7,13 +7,24 @@ import errorMiddleware from "./errorMiddleware.js";
 import helmet from "helmet";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
+import morgan from "morgan";
+import logger from "./utils/logger.js";
+import redisClient from "./utils/redis.js";
 
 const app = express();
+
 app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use(helmet());
+app.use(
+  morgan("combined", {
+    stream: {
+      write: (message) => logger.http(message.trim()),
+    },
+  }),
+);
 app.use(
   cors({
     origin: "http://localhost:5173",
@@ -47,5 +58,7 @@ const startServer = async () => {
     process.exit(1);
   }
 };
-
+logger.info("Server started successfully");
+logger.warn("This is a warning");
+logger.error("Something went wrong");
 startServer();
