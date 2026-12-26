@@ -46,9 +46,12 @@ export const createUser = async (req, res, next) => {
       password: hashedPassword,
     });
 
-    await redisClient.del("users:public");
-    await redisClient.del("users:admin");
-
+    try {
+      await redisClient.del("users:public");
+      await redisClient.del("users:admin");
+    } catch (error) {
+      console.error("Cache invalidation failed:", error.message);
+    }
     const userResponse = newUser.toObject();
     delete userResponse.password;
 

@@ -17,6 +17,7 @@ app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+
 app.use(helmet());
 app.use(
   morgan("combined", {
@@ -39,6 +40,13 @@ const limiter = rateLimit({
   },
 });
 app.use(limiter);
+app.post("/test-refresh", (req, res) => {
+  console.log("TEST REFRESH ROUTE HIT");
+
+  res.json({ message: "Test route works!" });
+});
+
+console.log("TEST ROUTE REGISTERED");
 app.use("/api/auth", authRoutes);
 app.use("/", userRoutes);
 

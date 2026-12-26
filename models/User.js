@@ -21,6 +21,14 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  refreshTokenHash: {
+    type: String,
+    select: false,
+  },
+  refreshTokenExpires: {
+    type: Date,
+    select: false,
+  },
   role: {
     type: String,
     enum: ["user", "admin"],
